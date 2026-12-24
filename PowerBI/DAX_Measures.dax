@@ -1,0 +1,110 @@
+// =============================================================================
+// Superstore Sales Data Analysis - DAX Measures & Calendar Table
+// Table Name: Superstore_SQL_Extract (loaded via Power_Query_M_Code.pq)
+// Author    : GOVINDHARAJ V (AF05360504) | ANUDIP FOUNDATION
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 1. CALCULATED DATE TABLE (Modeling -> New Table)
+//    Relate 'DimDate'[Date] (1) -> 'Superstore_SQL_Extract'[order_date] (*)
+// -----------------------------------------------------------------------------
+DimDate =
+VAR MinDate = MIN ( Superstore_SQL_Extract[order_date] )
+VAR MaxDate = MAX ( Superstore_SQL_Extract[order_date] )
+RETURN
+ADDCOLUMNS (
+    CALENDAR ( DATE ( YEAR ( MinDate ), 1, 1 ), DATE ( YEAR ( MaxDate ), 12, 31 ) ),
+    "Year", YEAR ( [Date] ),
+    "Quarter", "Q" & QUARTER ( [Date] ),
+    "YearQuarter", YEAR ( [Date] ) & "-Q" & QUARTER ( [Date] ),
+    "MonthNum", MONTH ( [Date] ),
+    "MonthName", FORMAT ( [Date], "MMM" ),
+    "YearMonth", FORMAT ( [Date], "YYYY-MM" ),
+    "YearMonthSort", YEAR ( [Date] ) * 100 + MONTH ( [Date] )
+)
+
+// -----------------------------------------------------------------------------
+// 2. CORE KPI MEASURES (Create in a dedicated _Measures table)
+// -----------------------------------------------------------------------------
+
+Total Sales =
+SUM ( Superstore_SQL_Extract[sales] )
+
+Total Profit =
+SUM ( Superstore_SQL_Extract[profit] )
+
+Profit Margin % =
+DIVIDE ( [Total Profit], [Total Sales], 0 )
+
+Total Orders =
+DISTINCTCOUNT ( Superstore_SQL_Extract[order_id] )
+
+Total Customers =
+DISTINCTCOUNT ( Superstore_SQL_Extract[customer_id] )
+
+Total Units Sold =
+SUM ( Superstore_SQL_Extract[quantity] )
+
+Average Order Value =
+DIVIDE ( [Total Sales], [Total Orders], 0 )
+
+Average Discount % =
+AVERAGE ( Superstore_SQL_Extract[discount] )
+
+Line Items =
+COUNTROWS ( Superstore_SQL_Extract )
+
+Loss-Making Line Items =
+CALCULATE (
+    COUNTROWS ( Superstore_SQL_Extract ),
+    Superstore_SQL_Extract[profit] < 0
+)
+
+Loss-Making Item % =
+DIVIDE ( [Loss-Making Line Items], [Line Items], 0 )
+
+Avg Shipping Days =
+AVERAGE ( Superstore_SQL_Extract[shipping_days] )
+
+// -----------------------------------------------------------------------------
+// 3. TIME INTELLIGENCE (Requires DimDate marked as Date Table)
+// -----------------------------------------------------------------------------
+
+Sales PY =
+CALCULATE ( [Total Sales], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+
+YoY Sales Growth % =
+DIVIDE ( [Total Sales] - [Sales PY], [Sales PY], BLANK () )
+
+Profit PY =
+CALCULATE ( [Total Profit], SAMEPERIODLASTYEAR ( DimDate[Date] ) )
+
+YoY Profit Growth % =
+DIVIDE ( [Total Profit] - [Profit PY], [Profit PY], BLANK () )
+
+// -----------------------------------------------------------------------------
+// 4. CONTRIBUTION & DISCOUNT DIAGNOSTICS
+// -----------------------------------------------------------------------------
+
+% of Total Sales =
+DIVIDE (
+    [Total Sales],
+    CALCULATE ( [Total Sales], ALLSELECTED ( Superstore_SQL_Extract ) ),
+    0
+)
+
+% of Total Profit =
+DIVIDE (
+    [Total Profit],
+    CALCULATE ( [Total Profit], ALLSELECTED ( Superstore_SQL_Extract ) ),
+    0
+)
+
+Profit (No Discount) =
+CALCULATE ( [Total Profit], Superstore_SQL_Extract[discount] = 0 )
+
+Profit (Discount > 20%) =
+CALCULATE ( [Total Profit], Superstore_SQL_Extract[discount] > 0.20 )
+
+Profit Color =
+IF ( [Total Profit] >= 0, "#0D9488", "#E11D48" )
