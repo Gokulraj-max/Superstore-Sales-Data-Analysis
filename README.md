@@ -2,10 +2,11 @@
 
 ![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-336791?logo=postgresql&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Visualization-Power%20BI-F2C811?logo=powerbi&logoColor=black)
-![Presentation](https://img.shields.io/badge/Documentation-12--Slide%20PPTX-D24726?logo=microsoftpowerpoint&logoColor=white)
+![Presentation](https://img.shields.io/badge/Documentation-16--Slide%20PPTX-D24726?logo=microsoftpowerpoint&logoColor=white)
+![MySQL](https://img.shields.io/badge/Database-MySQL%208.0%2B-4479A1?logo=mysql&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
-An end-to-end **Data Analytics** project analyzing four years of retail sales, profitability, discounting, shipping, and regional performance using the **Tableau Public Sample Superstore** dataset (`2023-01-03` to `2026-12-30`). The repository includes raw and cleaned datasets, a complete **PostgreSQL** ETL and 13-query analytical script, a **Power BI** starter kit (Power Query M, DAX measures, executive theme, and build guide), and a 12-slide **PowerPoint** executive presentation with embedded charts.
+An end-to-end **Data Analytics** project analyzing four years of retail sales, profitability, discounting, shipping, and regional performance using the **Tableau Public Sample Superstore** dataset (`2023-01-03` to `2026-12-30`). The repository includes raw and cleaned datasets, complete **PostgreSQL 18** and **MySQL 8.0+** ETL & 13-query analytical scripts, a **Power BI** starter kit (Power Query M, DAX measures, executive theme, and 3-page build guide), and a 16-slide **PowerPoint** executive presentation with embedded charts.
 
 ---
 
@@ -61,14 +62,15 @@ Data_Analysis_Project/
 │   └── Cleaned_Data/
 │       └── Superstore_SQL_Extract.csv   # Typed, standardized PostgreSQL view export
 ├── SQL/
-│   └── project_queries.sql              # PostgreSQL ETL pipeline + 13 analytical queries
+│   ├── project_queries.sql              # PostgreSQL 18 ETL pipeline + 13 analytical queries
+│   └── project_queries_mysql.sql        # MySQL 8.0+ compatible ETL + 13 analytical queries
 ├── PowerBI/
 │   ├── Power_Query_M_Code.pq            # M script loading Superstore_SQL_Extract.csv
 │   ├── DAX_Measures.dax                 # DimDate table + 18 KPI/time-intelligence measures
 │   ├── Superstore_Theme.json            # Executive Navy & Teal Power BI theme
-│   └── Dashboard_Setup_Guide.md         # 5-minute guide to build & save Dashboard.pbix
+│   └── Dashboard_Setup_Guide.md         # 5-minute guide for the 3-page Dashboard.pbix
 ├── Documentation/
-│   └── Project_Presentation.pptx        # 12-slide executive deck with embedded charts
+│   └── Project_Presentation.pptx        # 16-slide deck matching the full presentation flow
 ├── Screenshots/                         # Add Dashboard1.png & Dashboard2.png here
 ├── LICENSE                              # MIT License
 └── README.md                            # Project documentation
@@ -120,7 +122,7 @@ Data_Analysis_Project/
 
 ## Data Pipeline & SQL Workflow
 
-Data ingestion, standardization, extraction, and exploratory analysis are automated in [`SQL/project_queries.sql`](SQL/project_queries.sql) (PostgreSQL / `psql`):
+Data ingestion, standardization, extraction, and exploratory analysis are automated in [`SQL/project_queries.sql`](SQL/project_queries.sql) (PostgreSQL 18 / `psql`) and mirrored for MySQL users in [`SQL/project_queries_mysql.sql`](SQL/project_queries_mysql.sql) (MySQL 8.0+):
 
 ```mermaid
 flowchart LR
@@ -239,17 +241,20 @@ All metrics below are computed directly from [`Dataset/Cleaned_Data/Superstore_S
 
 Add your exported Power BI screenshots into `Screenshots/` using the filenames below to render them on GitHub:
 
-### Dashboard Overview — Page 1
+### Dashboard Page 1 — Overview
 ![Dashboard Page 1](Screenshots/Dashboard1.png)
 
-### Dashboard Deep Dive — Page 2
+### Dashboard Page 2 — Store Information
 ![Dashboard Page 2](Screenshots/Dashboard2.png)
+
+### Dashboard Page 3 — Discount & Profitability Diagnostics
+![Dashboard Page 3](Screenshots/Dashboard3.png)
 
 ---
 
 ## Tools & Technologies
 
-- **Database & ETL:** PostgreSQL (`psql`), SQL (`CREATE TABLE`, `CREATE VIEW`, `\copy`, `to_date`, window functions, CTEs)
+- **Database & ETL:** PostgreSQL 18 (`psql`) & MySQL 8.0+, SQL (`CREATE TABLE`, `CREATE VIEW`, `\copy` / `LOAD DATA LOCAL INFILE`, window functions, CTEs)
 - **Data Formats:** Excel (`.xls`), UTF-8 CSV (`.csv`)
 - **BI & Visualization:** Microsoft Power BI Desktop, Power Query (M), DAX, custom JSON theme
 - **Presentation & Charts:** Python (`pandas`, `matplotlib`, `python-pptx`), PowerPoint (`.pptx`)
@@ -271,7 +276,7 @@ Add your exported Power BI screenshots into `Screenshots/` using the filenames b
 3. **Build the Power BI Dashboard:**
    - Follow [`PowerBI/Dashboard_Setup_Guide.md`](PowerBI/Dashboard_Setup_Guide.md) using `Power_Query_M_Code.pq`, `DAX_Measures.dax`, and `Superstore_Theme.json`, then save as `PowerBI/Dashboard.pbix`.
 4. **View the Executive Presentation:**
-   - Open [`Documentation/Project_Presentation.pptx`](Documentation/Project_Presentation.pptx) (12 slides with live charts).
+   - Open [`Documentation/Project_Presentation.pptx`](Documentation/Project_Presentation.pptx) (16 slides following the full presentation flow with embedded charts).
 
 ---
 
